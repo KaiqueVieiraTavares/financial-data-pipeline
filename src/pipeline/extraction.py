@@ -1,15 +1,11 @@
-import json
-from pathlib import Path
-from datetime import datetime
-
 import requests
 from src.logger import logger
-
 from src.config import settings
+PARES = ["USD-BRL", "EUR-BRL", "BTC-BRL"]
 
-
-def fetch_financial_api(url: str = settings.API_URL) -> dict:
+def fetch_historic_data(par: str, dias: int) -> list[dict]:
     try:
+        url = f"{settings.API_BASE_URL}/json/daily/{par}/{dias}"
         response = requests.get(url, timeout=10)
         response.raise_for_status()
         data = response.json()
@@ -19,17 +15,5 @@ def fetch_financial_api(url: str = settings.API_URL) -> dict:
         logger.error(f"Ocorreu um erro: {e}")
         raise
 
-def save_raw_data(data: dict, output_dir: str = "data/raw") -> Path:
-    path = Path(output_dir)
-    path.mkdir(parents=True,  exist_ok=True)
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    file_path=  path / f"raw_data_{timestamp}.json"
-    with open(file_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=4)
-    logger.info(f"Arquivo salvo com sucesso em {file_path}!")
-    return file_path
 
-if __name__=="__main__":
-    dados = fetch_financial_api()
-    save_raw_data(dados)
